@@ -122,13 +122,7 @@ If given, toggle all entries that start at INDENT-LEVEL."
   "Hide region between BEG and END."
   (when (> end beg)
     (yafolding-show-region beg end)
-    (let ((before-string
-           (concat
-            (and yafolding-show-fringe-marks
-                 (propertize " " 'display '(left-fringe right-triangle)))
-            (yafolding-ellipsis)))
-          (new-overlay (make-overlay beg end)))
-
+    (let ((new-overlay (make-overlay beg end)))
       (overlay-put new-overlay 'isearch-open-invisible #'yafolding--on-change)
       (overlay-put new-overlay 'isearch-open-invisible-temporary #'yafolding--open-invisible-temporary)
       (overlay-put new-overlay 'invisible t)
@@ -137,7 +131,7 @@ If given, toggle all entries that start at INDENT-LEVEL."
       (overlay-put new-overlay 'modification-hooks
                    (list (lambda (overlay &rest _)
                            (delete-overlay overlay))))
-      (overlay-put new-overlay 'before-string before-string)
+      (overlay-put new-overlay 'before-string (yafolding--before-string))
       (overlay-put new-overlay 'category 'yafolding))))
 
 (defun yafolding--open-invisible-temporary (ov hide-p)
@@ -151,11 +145,19 @@ If given, toggle all entries that start at INDENT-LEVEL."
 
 (defun yafolding--show-ov (ov &rest _)
   "Show the OV."
-  (overlay-put ov 'invisible nil))
+  (overlay-put ov 'invisible nil)
+  (overlay-put ov 'before-string nil))
 
 (defun yafolding--hide-ov (ov &rest _)
   "Hide the OV."
-  (overlay-put ov 'invisible t))
+  (overlay-put ov 'invisible t)
+  (overlay-put ov 'before-string (yafolding--before-string)))
+
+(defun yafolding--before-string ()
+  (concat
+   (and yafolding-show-fringe-marks
+      (propertize " " 'display '(left-fringe right-triangle)))
+   (yafolding-ellipsis)))
 
 (defun yafolding-debug ()
   "Show yafolding information of the current position."
